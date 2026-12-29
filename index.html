@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>₱20 Daily Savings Challenge</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for subtle rewarding click sound -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            450: '#10b981',
+                            550: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar hiding for horizontal month tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle tap highlight removal */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Pop animation for checked days */
+        @keyframes popIn {
+            0% { transform: scale(0.85); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 transition-colors duration-300">
+
+    <!-- Main Widget Container -->
+    <main class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden flex flex-col transition-colors duration-300">
+        
+        <!-- Header Bar -->
+        <header class="flex items-center justify-between px-5 pt-5 pb-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-emerald-500/15 dark:bg-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-extrabold text-lg">
+                    ₱
+                </div>
+                <div>
+                    <h1 class="text-base font-bold leading-tight tracking-tight">₱20 Challenge</h1>
+                    <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">365-Day Goal • ₱7,300</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-1.5">
+                <!-- Theme Toggle -->
+                <button id="themeToggle" aria-label="Toggle theme" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <!-- Settings Toggle -->
+                <button id="settingsBtn" aria-label="Settings" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Summary Dashboard Card -->
+        <section class="px-5 pb-4">
+            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700/50">
+                <div class="flex items-end justify-between mb-3">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Saved</p>
+                        <div class="text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 mt-0.5" id="totalSavedDisplay">₱0</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold mb-1">
+                            <span>🔥</span>
+                            <span id="streakDisplay">0</span>
+                            <span class="font-medium">streak</span>
+                        </div>
+                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                            <span id="remainingDisplay" class="font-semibold text-slate-700 dark:text-slate-200">₱7,300</span> left
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-2">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <span><strong id="daysCompletedDisplay" class="text-slate-700 dark:text-slate-200">0</strong> / 365 days</span>
+                    <span id="percentageDisplay" class="font-bold text-emerald-600 dark:text-emerald-400">0.0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Action Button: Today's Deposit -->
+        <section class="px-5 pb-4">
+            <button id="todayActionBtn" class="w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] shadow-lg">
+                <!-- Content dynamically injected via JS -->
+            </button>
+            <p id="todayDateLabel" class="text-center text-[11px] text-slate-400 dark:text-slate-500 mt-2 font-medium"></p>
+        </section>
+
+        <!-- Month Tabs Navigation -->
+        <nav class="px-5 pb-2">
+            <div id="monthTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                <!-- Month pills generated by JS -->
+            </div>
+        </nav>
+
+        <!-- Interactive Days Grid -->
+        <section class="px-5 pb-5 pt-2 flex-1">
+            <div class="flex items-center justify-between mb-2.5 px-0.5">
+                <h2 id="activeMonthTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Month 1</h2>
+                <span id="activeMonthProgress" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">0 / 31 saved</span>
+            </div>
+            <div id="daysGrid" class="grid grid-cols-7 gap-2">
+                <!-- Day buttons generated by JS -->
+            </div>
+        </section>
+
+        <!-- Subtle Footer -->
+        <footer class="px-5 py-3 bg-slate-50/80 dark:bg-slate-900/80 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
+            <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                Auto-saved locally
+            </span>
+            <span id="startDateFooter">Starts Jan 1</span>
+        </footer>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold">Challenge Settings</h3>
+                <button id="closeSettingsBtn" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M18 6L6 18M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Start Date Input -->
+                <div>
+                    <label for="startDateInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Challenge Start Date</label>
+                    <input type="date" id="startDateInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <div class="flex gap-2 mt-2">
+                        <button type="button" id="setJan1Btn" class="flex-1 py-1.5 px-2.5 text-[11px] font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">Set Jan 1</button>
+                        <button type="button" id="setTodayBtn" class="flex-1 py-1.5 px-2.5 text-[11px] font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">Set Today</button>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Reset Progress</p>
+                    <button id="openResetConfirmBtn" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold transition-colors">
+                        Clear All Saved Days
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (No native alert/confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 text-center animate-pop">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-3 text-xl">
+                ⚠️
+            </div>
+            <h3 class="text-base font-bold mb-1">Reset all progress?</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">This will uncheck all completed days and reset your saved total back to ₱0. This cannot be undone.</p>
+            <div class="flex gap-2.5">
+                <button id="cancelResetBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition-colors">Cancel</button>
+                <button id="confirmResetBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors">Yes, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ₱20 Daily Savings Challenge Tracker
+         * 365-Day Goal = ₱7,300
+         */
+        const STORAGE_KEY = 'peso20_challenge_v1';
+        const DAILY_AMOUNT = 20;
+        const TOTAL_DAYS = 365;
+        const GOAL_AMOUNT = DAILY_AMOUNT * TOTAL_DAYS; // 7300
+
+        // Standard 12-month structure summing to 365 days
+        const MONTHS_CONFIG = [
+            { short: 'Jan', full: 'January', days: 31 },
+            { short: 'Feb', full: 'February', days: 28 },
+            { short: 'Mar', full: 'March', days: 31 },
+            { short: 'Apr', full: 'April', days: 30 },
+            { short: 'May', full: 'May', days: 31 },
+            { short: 'Jun', full: 'June', days: 30 },
+            { short: 'Jul', full: 'July', days: 31 },
+            { short: 'Aug', full: 'August', days: 31 },
+            { short: 'Sep', full: 'September', days: 30 },
+            { short: 'Oct', full: 'October', days: 31 },
+            { short: 'Nov', full: 'November', days: 30 },
+            { short: 'Dec', full: 'December', days: 31 }
+        ];
+
+        // Default state
+        function getLocalDateString(date = new Date()) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getJan1String() {
+            const y = new Date().getFullYear();
+            return `${y}-01-01`;
+        }
+
+        let state = {
+            checkedDays: {}, // key: dayIndex (0 to 364), value: true
+            startDate: getJan1String(),
+            darkMode: true,
+            activeMonth: 0
+        };
+
+        // Load state from localStorage
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+            applyTheme();
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Could not save state:', e);
+            }
+        }
+
+        // Theme management
+        function applyTheme() {
+            const html = document.documentElement;
+            if (state.darkMode) {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+        }
+
+        // Subtle rewarding sound effect using Tone.js
+        let synth = null;
+        function playCheckSound(isChecking) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (!synth) {
+                    synth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    synth.volume.value = -14;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.context.resume();
+                }
+                if (isChecking) {
+                    synth.triggerAttackRelease('C6', '16n');
+                } else {
+                    synth.triggerAttackRelease('E4', '32n');
+                }
+            } catch (e) {
+                // Ignore audio errors on restricted devices
+            }
+        }
+
+        // Calculate which day index (0-364) corresponds to today
+        function getTodayIndex() {
+            const [sy, sm, sd] = state.startDate.split('-').map(Number);
+            const start = new Date(sy, sm - 1, sd);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffTime = today.getTime() - start.getTime();
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays < 0 || diffDays >= TOTAL_DAYS) return null;
+            return diffDays;
+        }
+
+        // Get month index and day-of-month for a given 0..364 index
+        function getMonthAndDay(dayIndex) {
+            let remaining = dayIndex;
+            for (let m = 0; m < MONTHS_CONFIG.length; m++) {
+                if (remaining < MONTHS_CONFIG[m].days) {
+                    return { monthIndex: m, dayNumber: remaining + 1 };
+                }
+                remaining -= MONTHS_CONFIG[m].days;
+            }
+            return { monthIndex: 11, dayNumber: 31 };
+        }
+
+        // Get start day index for a given month
+        function getMonthStartIndex(monthIndex) {
+            let sum = 0;
+            for (let m = 0; m < monthIndex; m++) {
+                sum += MONTHS_CONFIG[m].days;
+            }
+            return sum;
+        }
+
+        // Calculate current streak
+        function calculateStreak() {
+            const todayIdx = getTodayIndex();
+            let streak = 0;
+            
+            // Determine where to count backwards from
+            let cursor = todayIdx;
+            if (cursor === null) {
+                // If today is outside challenge range, count from the highest checked day
+                const checkedKeys = Object.keys(state.checkedDays).map(Number).filter(k => state.checkedDays[k]);
+                if (checkedKeys.length === 0) return 0;
+                cursor = Math.max(...checkedKeys);
+            } else if (!state.checkedDays[cursor]) {
+                // If today isn't checked yet, check if yesterday was checked to keep streak alive
+                cursor = cursor - 1;
+            }
+
+            while (cursor >= 0 && state.checkedDays[cursor]) {
+                streak++;
+                cursor--;
+            }
+            return streak;
+        }
+
+        // Toggle a specific day index
+        function toggleDay(dayIndex, animateEl = null) {
+            const isNowChecked = !state.checkedDays[dayIndex];
+            if (isNowChecked) {
+                state.checkedDays[dayIndex] = true;
+            } else {
+                delete state.checkedDays[dayIndex];
+            }
+            playCheckSound(isNowChecked);
+            saveState();
+            renderAll();
+
+            if (animateEl) {
+                const updatedBtn = document.querySelector(`[data-day-index="${dayIndex}"]`);
+                if (updatedBtn) {
+                    updatedBtn.classList.remove('animate-pop');
+                    void updatedBtn.offsetWidth; // trigger reflow
+                    updatedBtn.classList.add('animate-pop');
+                }
+            }
+        }
+
+        // Render Summary Dashboard
+        function renderDashboard() {
+            const completedCount = Object.keys(state.checkedDays).filter(k => state.checkedDays[k]).length;
+            const totalSaved = completedCount * DAILY_AMOUNT;
+            const remaining = GOAL_AMOUNT - totalSaved;
+            const pct = (completedCount / TOTAL_DAYS) * 100;
+            const streak = calculateStreak();
+
+            document.getElementById('totalSavedDisplay').textContent = `₱${totalSaved.toLocaleString()}`;
+            document.getElementById('remainingDisplay').textContent = `₱${remaining.toLocaleString()}`;
+            document.getElementById('daysCompletedDisplay').textContent = completedCount;
+            document.getElementById('percentageDisplay').textContent = `${pct.toFixed(1)}%`;
+            document.getElementById('progressBar').style.width = `${Math.min(100, pct)}%`;
+            document.getElementById('streakDisplay').textContent = streak;
+
+            // Format start date footer
+            const [sy, sm, sd] = state.startDate.split('-').map(Number);
+            const startObj = new Date(sy, sm - 1, sd);
+            const formattedStart = startObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            document.getElementById('startDateFooter').textContent = `Starts ${formattedStart}`;
+        }
+
+        // Render Today's Quick Action Button
+        function renderTodayButton() {
+            const btn = document.getElementById('todayActionBtn');
+            const label = document.getElementById('todayDateLabel');
+            const todayIdx = getTodayIndex();
+
+            const todayFormatted = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+            if (todayIdx === null) {
+                btn.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-pointer';
+                btn.innerHTML = `<span>📅 Jump to Start Date</span>`;
+                label.textContent = `Today (${todayFormatted}) is outside your current 365-day window`;
+                btn.onclick = () => {
+                    state.activeMonth = 0;
+                    renderAll();
+                };
+                return;
+            }
+
+            const isDone = !!state.checkedDays[todayIdx];
+            if (isDone) {
+                btn.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25';
+                btn.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Today's ₱20 Saved! (Tap to undo)</span>
+                `;
+            } else {
+                btn.className = 'w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] shadow-lg shadow-emerald-500/25 bg-emerald-500 hover:bg-emerald-600 text-white';
+                btn.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>Check Today's Deposit (₱20)</span>
+                `;
+            }
+
+            label.textContent = `Day ${todayIdx + 1} of 365 • ${todayFormatted}`;
+            btn.onclick = () => {
+                const { monthIndex } = getMonthAndDay(todayIdx);
+                state.activeMonth = monthIndex;
+                toggleDay(todayIdx, true);
+            };
+        }
+
+        // Render Month Tabs
+        function renderMonthTabs() {
+            const container = document.getElementById('monthTabs');
+            container.innerHTML = '';
+
+            MONTHS_CONFIG.forEach((m, idx) => {
+                const isActive = idx === state.activeMonth;
+                const startIdx = getMonthStartIndex(idx);
+                let completedInMonth = 0;
+                for (let d = 0; d < m.days; d++) {
+                    if (state.checkedDays[startIdx + d]) completedInMonth++;
+                }
+                const isMonthComplete = completedInMonth === m.days;
+
+                const pill = document.createElement('button');
+                pill.className = `flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 ${
+                    isActive
+                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm'
+                        : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`;
+                pill.innerHTML = `
+                    <span>${m.short}</span>
+                    ${isMonthComplete ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+                `;
+                pill.onclick = () => {
+                    state.activeMonth = idx;
+                    renderAll();
+                };
+                container.appendChild(pill);
+            });
+        }
+
+        // Render Interactive Days Grid
+        function renderDaysGrid() {
+            const grid = document.getElementById('daysGrid');
+            const monthTitle = document.getElementById('activeMonthTitle');
+            const monthProgress = document.getElementById('activeMonthProgress');
+
+            const mConfig = MONTHS_CONFIG[state.activeMonth];
+            const startIdx = getMonthStartIndex(state.activeMonth);
+            const todayIdx = getTodayIndex();
+
+            let completedInMonth = 0;
+            grid.innerHTML = '';
+
+            for (let d = 0; d < mConfig.days; d++) {
+                const dayIndex = startIdx + d;
+                const isChecked = !!state.checkedDays[dayIndex];
+                const isToday = dayIndex === todayIdx;
+
+                if (isChecked) completedInMonth++;
+
+                const btn = document.createElement('button');
+                btn.setAttribute('data-day-index', dayIndex);
+                btn.setAttribute('aria-label', `Day ${dayIndex + 1}, ₱20 ${isChecked ? 'saved' : 'not saved'}`);
+
+                let classes = 'aspect-square rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all duration-150 active:scale-90 relative ';
+                if (isChecked) {
+                    classes += 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25 hover:bg-emerald-600';
+                } else {
+                    classes += 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-transparent';
+                }
+
+                if (isToday && !isChecked) {
+                    classes += ' ring-2 ring-emerald-500 ring-offset-2 ring-offset-white dark:ring-offset-slate-900';
+                } else if (isToday && isChecked) {
+                    classes += ' ring-2 ring-emerald-300 ring-offset-2 ring-offset-white dark:ring-offset-slate-900';
+                }
+
+                btn.className = classes;
+                btn.innerHTML = `
+                    <span>${d + 1}</span>
+                    ${isToday ? '<span class="w-1 h-1 rounded-full ' + (isChecked ? 'bg-white' : 'bg-emerald-500') + ' mt-0.5"></span>' : ''}
+                `;
+
+                btn.onclick = () => toggleDay(dayIndex, true);
+                grid.appendChild(btn);
+            }
+
+            monthTitle.textContent = `${mConfig.full}`;
+            monthProgress.textContent = `${completedInMonth} / ${mConfig.days} saved (₱${(completedInMonth * DAILY_AMOUNT).toLocaleString()})`;
+        }
+
+        function renderAll() {
+            renderDashboard();
+            renderTodayButton();
+            renderMonthTabs();
+            renderDaysGrid();
+        }
+
+        // Event Listeners
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            state.darkMode = !state.darkMode;
+            applyTheme();
+            saveState();
+        });
+
+        const settingsModal = document.getElementById('settingsModal');
+        const startDateInput = document.getElementById('startDateInput');
+
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+            startDateInput.value = state.startDate;
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        });
+
+        document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+
+        startDateInput.addEventListener('change', (e) => {
+            if (e.target.value) {
+                state.startDate = e.target.value;
+                saveState();
+                renderAll();
+            }
+        });
+
+        document.getElementById('setJan1Btn').addEventListener('click', () => {
+            state.startDate = getJan1String();
+            startDateInput.value = state.startDate;
+            saveState();
+            renderAll();
+        });
+
+        document.getElementById('setTodayBtn').addEventListener('click', () => {
+            state.startDate = getLocalDateString();
+            startDateInput.value = state.startDate;
+            saveState();
+            renderAll();
+        });
+
+        // Reset confirmation modal
+        const confirmModal = document.getElementById('confirmModal');
+        document.getElementById('openResetConfirmBtn').addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        });
+
+        document.getElementById('cancelResetBtn').addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+            state.checkedDays = {};
+            saveState();
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            renderAll();
+        });
+
+        // Close modals on backdrop click
+        [settingsModal, confirmModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            });
+        });
+
+        // Initialize app
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            // Auto-focus current month if today falls inside the challenge
+            const todayIdx = getTodayIndex();
+            if (todayIdx !== null) {
+                state.activeMonth = getMonthAndDay(todayIdx).monthIndex;
+            }
+            renderAll();
+        });
+    </script>
+</body>
+</html>
